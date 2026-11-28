@@ -173,3 +173,31 @@ test("the page has a non-empty <meta name=\"description\"> (#13)", () => {
     assert.ok(content[1].trim().length > 0, "the description meta content is empty");
     assert.match(content[1], /front-end-only design demo/i, "description should describe the page as a front-end-only sign-up form demo");
 });
+
+test("every <fieldset> contains exactly one <legend> with non-empty text (#16)", () => {
+    const fieldsets = [...html.matchAll(/<fieldset\b[^>]*>([\s\S]*?)<\/fieldset>/gi)];
+    assert.ok(fieldsets.length > 0, "expected at least one <fieldset>");
+    for (const [i, match] of fieldsets.entries()) {
+        const body = match[1];
+        const openCount = (body.match(/<legend\b[^>]*>/gi) ?? []).length;
+        const closeCount = (body.match(/<\/legend>/gi) ?? []).length;
+        assert.equal(
+            openCount,
+            1,
+            `fieldset #${i + 1} must have exactly one <legend> opening tag (found ${openCount})`
+        );
+        assert.equal(
+            closeCount,
+            1,
+            `fieldset #${i + 1} must have exactly one </legend> closing tag (found ${closeCount})`
+        );
+        const legends = [...body.matchAll(/<legend\b[^>]*>([\s\S]*?)<\/legend>/gi)];
+        assert.equal(
+            legends.length,
+            1,
+            `fieldset #${i + 1} must contain exactly one <legend> element (found ${legends.length})`
+        );
+        const text = legends[0][1].replace(/<[^>]+>/g, "").trim();
+        assert.ok(text.length > 0, `fieldset #${i + 1} has an empty <legend>`);
+    }
+});

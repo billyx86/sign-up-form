@@ -118,6 +118,16 @@ fieldset {
     gap: 3rem;
 }
 
+legend {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #596D48;
+    padding: 0;
+    margin-bottom: 0.25rem;
+}
+
 .form-cell {
     display: flex;
     flex-direction: column;
@@ -178,4 +188,107 @@ button:focus-visible,
 a:focus-visible {
     outline: 2px solid #0000FF;
     outline-offset: 2px;
+}
+
+/*
+ * Responsive layout for narrow viewports (<= 700px, targeting ~375px phones).
+ * Desktop rules above stay untouched; below 700px we neutralize the fixed
+ * viewport-unit sizing on body/.main-container so the page scrolls naturally,
+ * stack the splash banner above the form content, and collapse fieldsets into
+ * a single column with a full-width submit button.
+ */
+@media (max-width: 700px) {
+    body {
+        display: block;
+        height: auto;
+        overflow: visible;
+    }
+
+    .main-container {
+        flex-direction: column;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        box-shadow: none;
+    }
+
+    .splash-container {
+        flex: none;
+        width: 100%;
+        padding: 1.25rem 0 0.75rem;
+        gap: 0.75rem;
+    }
+
+    .splash-container p {
+        font-size: 0.75rem;
+        margin: 0;
+        text-align: center;
+    }
+
+    .logo-container {
+        padding: 0.5rem 0;
+    }
+
+    .logo-container h1 {
+        font-size: 2.5rem;
+        margin: 0;
+    }
+
+    .logo-container img {
+        height: 3.5rem;
+    }
+
+    .content-container {
+        flex: none;
+        width: 100%;
+        gap: 1.25rem;
+        padding: 1.25rem 0 2rem;
+    }
+
+    .content-container h2 {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        font-size: 1.05rem;
+    }
+
+    .content-container p {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .form-container {
+        padding: 1rem;
+        box-sizing: border-box;
+    }
+
+    .form-container h2 {
+        padding-left: 0;
+        padding-right: 0;
+        margin-top: 0;
+    }
+
+    .form-container p {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    fieldset {
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0;
+        margin-bottom: 1rem;
+        min-width: 0;
+    }
+
+    .form-cell input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    button {
+        width: 100%;
+        margin-left: 0;
+        box-shadow: 0 2px 6px #dedede;
+    }
 }

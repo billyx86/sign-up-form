@@ -59,3 +59,18 @@ test("the 'Norse Bold' @font-face declares font-display: swap so the heading is 
         "the `@font-face` rule must set font-display: swap so the fallback face renders immediately"
     );
 });
+
+test("fieldset legends have styling matching the uppercase label aesthetic (#16)", () => {
+    const rule = ruleFor(/^legend$/);
+    assert.ok(rule, "no `legend` rule in style.css");
+    assert.match(
+        rule.body,
+        /font-size\s*:/,
+        "the legend rule should set an explicit font-size"
+    );
+    assert.match(
+        rule.body,
+        /text-transform\s*:\s*uppercase/,
+        "the legend rule should match the uppercase label style"
+    );
+});

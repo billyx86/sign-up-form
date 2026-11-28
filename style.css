@@ -118,6 +118,16 @@ fieldset {
     gap: 3rem;
 }
 
+legend {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #596D48;
+    padding: 0;
+    margin-bottom: 0.25rem;
+}
+
 .form-cell {
     display: flex;
     flex-direction: column;

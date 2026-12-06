@@ -207,3 +207,23 @@ test("form carries a stable id=\"signup-form\" (#20)", () => {
     assert.ok(m, "no <form> tag found");
     assert.match(m[0], /\bid=["']signup-form["']/, "form should carry id=\"signup-form\" so script.js is not coupled to action=\"#\"");
 });
+
+test("#pw-error is an accessible live error summary with role=\"alert\" and aria-live=\"assertive\" (#21)", () => {
+    const form = html.slice(html.search(/<form\b/i), html.search(/<\/form>/i));
+    const m = form.match(/<p\b[^>]*\bid=["']pw-error["'][^>]*>/i);
+    assert.ok(m, "no #pw-error element found inside <form>");
+    assert.match(m[0], /\brole=["']alert["']/, "#pw-error must carry role=\"alert\"");
+    assert.match(m[0], /\baria-live=["']assertive["']/, "#pw-error must carry explicit aria-live=\"assertive\"");
+});
+
+test("both password inputs point aria-describedby at #pw-error (#21)", () => {
+    for (const id of ["password", "confirm-password"]) {
+        const m = html.match(new RegExp(`<input\\b[^>]*\\bid=["']${id}["'][^>]*>`, "i"));
+        assert.ok(m, `no #${id} input found`);
+        assert.match(
+            m[0],
+            /\baria-describedby=["']pw-error["']/,
+            `#${id} should point aria-describedby at "pw-error"`
+        );
+    }
+});

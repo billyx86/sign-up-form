@@ -57,17 +57,17 @@
                         <legend>Password</legend>
                         <div class="form-cell">
                             <label for="password">Password</label>
-                            <input name="password" id="password" type="password" minlength="8" autocomplete="new-password" required>
+                            <input name="password" id="password" type="password" minlength="8" autocomplete="new-password" aria-describedby="pw-error" required>
                         </div>
 
                         <div class="form-cell">
                             <label for="confirm-password">Confirm Password</label>
-                            <input name="confirm-password" id="confirm-password" type="password" minlength="8" autocomplete="new-password" required>
+                            <input name="confirm-password" id="confirm-password" type="password" minlength="8" autocomplete="new-password" aria-describedby="pw-error" required>
                         </div>
                     </fieldset>
                     <div>
                         <button type="submit">Create Account</button>
-                        <p id="pw-error" role="alert" hidden>Passwords do not match. Please re-enter both passwords.</p>
+                        <p id="pw-error" role="alert" aria-live="assertive" hidden>Passwords do not match. Please re-enter both passwords.</p>
                         <p>Already have an account? There isn't one — this is a front-end-only design demo (no backend, no login route).</p>
                     </div>
                 </form>

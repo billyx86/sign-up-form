@@ -190,6 +190,22 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
+.hp {
+    position: absolute;
+    left: -10000px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.form-status {
+    margin: 0.5em 0 0;
+    font-size: 0.9em;
+    color: #596D48;
+}
+
 /*
  * Responsive layout for narrow viewports (<= 700px, targeting ~375px phones).
  * Desktop rules above stay untouched; below 700px we neutralize the fixed

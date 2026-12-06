@@ -11,6 +11,7 @@ class El {
     constructor(id) {
         this.id = id;
         this.value = "";
+        this.textContent = "";
         this.hidden = false;
         this._customValidity = "";
         this._listeners = {};
@@ -37,13 +38,20 @@ class El {
     }
 }
 
-function buildDom() {
+function buildDom({ omitStatus = false } = {}) {
     const form = new El("signup-form");
     const password = new El("password");
     const confirm = new El("confirm-password");
     const pwError = new El("pw-error");
     pwError.hidden = true;
-    form._children = { "#password": password, "#confirm-password": confirm };
+    const honeypot = new El("company");
+    const formStatus = omitStatus ? null : new El("form-status");
+    if (formStatus) formStatus.hidden = true;
+    form._children = {
+        "#password": password,
+        "#confirm-password": confirm,
+        "input[name=company]": honeypot,
+    };
 
     const documentStub = {
         querySelector: (sel) =>
@@ -57,20 +65,23 @@ function buildDom() {
                 ? form
                 : id === "pw-error"
                   ? pwError
-                  : null,
+                  : id === "form-status"
+                    ? formStatus
+                    : null,
     };
-    return { documentStub, form, password, confirm, pwError };
+    return { documentStub, form, password, confirm, pwError, honeypot, formStatus };
 }
 
-function loadScript() {
-    const { documentStub, form, password, confirm, pwError } = buildDom();
+function loadScript(options) {
+    const { documentStub, form, password, confirm, pwError, honeypot, formStatus } =
+        buildDom(options);
     const src = readFileSync(
         path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "script.js"),
         "utf8"
     );
     const fn = new Function("document", src);
     fn(documentStub);
-    return { form, password, confirm, pwError };
+    return { form, password, confirm, pwError, honeypot, formStatus };
 }
 
 test("matching passwords allow the form to submit", () => {
@@ -119,4 +130,51 @@ test("empty fields do not trigger a premature error", () => {
     );
     assert.equal(prevented, false, "empty form was blocked by the password check");
     assert.equal(pwError.hidden, true, "no error should show while both fields are empty");
+});
+
+test("filled honeypot blocks submit with silent success even when passwords match (#22)", () => {
+    const { form, password, confirm, pwError, honeypot, formStatus } = loadScript();
+    password.type("Sup3rSecret");
+    confirm.type("Sup3rSecret");
+    honeypot.value = "Acme Bot Corp";
+    let prevented = false;
+    form._listeners["submit"].forEach((fn) =>
+        fn({ preventDefault() { prevented = true; } })
+    );
+    assert.equal(prevented, true, "honeypot submission should be blocked");
+    assert.equal(formStatus.hidden, false, "form-status should be visible on honeypot silent success");
+    assert.equal(
+        formStatus.textContent,
+        "Thanks — this is a demo form; no data was sent.",
+        "form-status should display the silent-success message"
+    );
+    assert.equal(pwError.hidden, true, "pw-error should remain hidden when passwords match");
+});
+
+test("empty honeypot with matching passwords allows submit without showing form-status (#22)", () => {
+    const { form, password, confirm, pwError, honeypot, formStatus } = loadScript();
+    password.type("Sup3rSecret");
+    confirm.type("Sup3rSecret");
+    honeypot.value = "";
+    let prevented = false;
+    form._listeners["submit"].forEach((fn) =>
+        fn({ preventDefault() { prevented = true; } })
+    );
+    assert.equal(prevented, false, "human submission with empty honeypot should be allowed");
+    assert.equal(formStatus.hidden, true, "form-status should stay hidden on normal submit");
+    assert.equal(pwError.hidden, true, "pw-error should stay hidden when passwords match");
+});
+
+test("filled honeypot with missing #form-status element still blocks without throwing (#22)", () => {
+    const { form, password, confirm, honeypot } = loadScript({ omitStatus: true });
+    password.type("Sup3rSecret");
+    confirm.type("Sup3rSecret");
+    honeypot.value = "Spam LLC";
+    let prevented = false;
+    assert.doesNotThrow(() => {
+        form._listeners["submit"].forEach((fn) =>
+            fn({ preventDefault() { prevented = true; } })
+        );
+    });
+    assert.equal(prevented, true, "honeypot submission should still be blocked when #form-status is absent");
 });

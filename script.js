@@ -17,6 +17,9 @@
     var error = document.getElementById("pw-error");
     if (!password || !confirm || !error) return;
 
+    var honeypot = form.querySelector("input[name=company]");
+    var status = document.getElementById("form-status");
+
     function match() {
         return password.value === confirm.value;
     }
@@ -34,6 +37,15 @@
         if (!validate()) {
             event.preventDefault();
             error.hidden = false;
+            return;
+        }
+        if (honeypot && honeypot.value !== "") {
+            event.preventDefault();
+            if (status) {
+                status.textContent = "Thanks — this is a demo form; no data was sent.";
+                status.hidden = false;
+            }
+            return;
         }
     });
 

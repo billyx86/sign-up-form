@@ -227,3 +227,21 @@ test("both password inputs point aria-describedby at #pw-error (#21)", () => {
         );
     }
 });
+
+test("honeypot wrapper .hp is aria-hidden and contains a non-tabbable company input (#22)", () => {
+    const form = html.slice(html.search(/<form\b/i), html.search(/<\/form>/i));
+    const hpMatch = form.match(/<div\b([^>]*\bclass=["'][^"']*\bhp\b[^"']*["'][^>]*)>([\s\S]*?)<\/div>/i);
+    assert.ok(hpMatch, "no .hp honeypot wrapper found inside <form>");
+    assert.match(hpMatch[1], /\baria-hidden=["']true["']/, ".hp wrapper must carry aria-hidden=\"true\"");
+    const input = hpMatch[2].match(/<input\b[^>]*\bname=["']company["'][^>]*>/i);
+    assert.ok(input, ".hp wrapper must contain an input with name=\"company\"");
+    assert.match(input[0], /\btabindex=["']-1["']/, "honeypot input must have tabindex=\"-1\"");
+    assert.match(input[0], /\bautocomplete=["']off["']/, "honeypot input must have autocomplete=\"off\"");
+});
+
+test("#form-status lives inside the <form> with role=\"status\" (#22)", () => {
+    const form = html.slice(html.search(/<form\b/i), html.search(/<\/form>/i));
+    const m = form.match(/<p\b[^>]*\bid=["']form-status["'][^>]*>/i);
+    assert.ok(m, "#form-status must live inside the <form>");
+    assert.match(m[0], /\brole=["']status["']/, "#form-status must carry role=\"status\"");
+});

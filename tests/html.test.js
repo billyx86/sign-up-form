@@ -201,3 +201,9 @@ test("every <fieldset> contains exactly one <legend> with non-empty text (#16)",
         assert.ok(text.length > 0, `fieldset #${i + 1} has an empty <legend>`);
     }
 });
+
+test("form carries a stable id=\"signup-form\" (#20)", () => {
+    const m = html.match(/<form\b[^>]*>/i);
+    assert.ok(m, "no <form> tag found");
+    assert.match(m[0], /\bid=["']signup-form["']/, "form should carry id=\"signup-form\" so script.js is not coupled to action=\"#\"");
+});

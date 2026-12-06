@@ -9,7 +9,7 @@
 
     // No document (e.g. unit test without a DOM) or no form: nothing to do.
     if (typeof document === "undefined") return;
-    var form = document.querySelector('form[action="#"]');
+    var form = document.getElementById("signup-form");
     if (!form) return;
 
     var password = form.querySelector("#password");

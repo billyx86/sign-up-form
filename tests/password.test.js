@@ -38,7 +38,7 @@ class El {
 }
 
 function buildDom() {
-    const form = new El("form");
+    const form = new El("signup-form");
     const password = new El("password");
     const confirm = new El("confirm-password");
     const pwError = new El("pw-error");
@@ -47,15 +47,17 @@ function buildDom() {
 
     const documentStub = {
         querySelector: (sel) =>
-            sel === 'form[action="#"]'
-                ? form
-                : sel === "#password"
-                  ? password
-                  : sel === "#confirm-password"
-                    ? confirm
-                    : null,
+            sel === "#password"
+                ? password
+                : sel === "#confirm-password"
+                  ? confirm
+                  : null,
         getElementById: (id) =>
-            id === "pw-error" ? pwError : null,
+            id === "signup-form"
+                ? form
+                : id === "pw-error"
+                  ? pwError
+                  : null,
     };
     return { documentStub, form, password, confirm, pwError };
 }

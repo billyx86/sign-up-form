@@ -201,3 +201,47 @@ test("every <fieldset> contains exactly one <legend> with non-empty text (#16)",
         assert.ok(text.length > 0, `fieldset #${i + 1} has an empty <legend>`);
     }
 });
+
+test("form carries a stable id=\"signup-form\" (#20)", () => {
+    const m = html.match(/<form\b[^>]*>/i);
+    assert.ok(m, "no <form> tag found");
+    assert.match(m[0], /\bid=["']signup-form["']/, "form should carry id=\"signup-form\" so script.js is not coupled to action=\"#\"");
+});
+
+test("#pw-error is an accessible live error summary with role=\"alert\" and aria-live=\"assertive\" (#21)", () => {
+    const form = html.slice(html.search(/<form\b/i), html.search(/<\/form>/i));
+    const m = form.match(/<p\b[^>]*\bid=["']pw-error["'][^>]*>/i);
+    assert.ok(m, "no #pw-error element found inside <form>");
+    assert.match(m[0], /\brole=["']alert["']/, "#pw-error must carry role=\"alert\"");
+    assert.match(m[0], /\baria-live=["']assertive["']/, "#pw-error must carry explicit aria-live=\"assertive\"");
+});
+
+test("both password inputs point aria-describedby at #pw-error (#21)", () => {
+    for (const id of ["password", "confirm-password"]) {
+        const m = html.match(new RegExp(`<input\\b[^>]*\\bid=["']${id}["'][^>]*>`, "i"));
+        assert.ok(m, `no #${id} input found`);
+        assert.match(
+            m[0],
+            /\baria-describedby=["']pw-error["']/,
+            `#${id} should point aria-describedby at "pw-error"`
+        );
+    }
+});
+
+test("honeypot wrapper .hp is aria-hidden and contains a non-tabbable company input (#22)", () => {
+    const form = html.slice(html.search(/<form\b/i), html.search(/<\/form>/i));
+    const hpMatch = form.match(/<div\b([^>]*\bclass=["'][^"']*\bhp\b[^"']*["'][^>]*)>([\s\S]*?)<\/div>/i);
+    assert.ok(hpMatch, "no .hp honeypot wrapper found inside <form>");
+    assert.match(hpMatch[1], /\baria-hidden=["']true["']/, ".hp wrapper must carry aria-hidden=\"true\"");
+    const input = hpMatch[2].match(/<input\b[^>]*\bname=["']company["'][^>]*>/i);
+    assert.ok(input, ".hp wrapper must contain an input with name=\"company\"");
+    assert.match(input[0], /\btabindex=["']-1["']/, "honeypot input must have tabindex=\"-1\"");
+    assert.match(input[0], /\bautocomplete=["']off["']/, "honeypot input must have autocomplete=\"off\"");
+});
+
+test("#form-status lives inside the <form> with role=\"status\" (#22)", () => {
+    const form = html.slice(html.search(/<form\b/i), html.search(/<\/form>/i));
+    const m = form.match(/<p\b[^>]*\bid=["']form-status["'][^>]*>/i);
+    assert.ok(m, "#form-status must live inside the <form>");
+    assert.match(m[0], /\brole=["']status["']/, "#form-status must carry role=\"status\"");
+});

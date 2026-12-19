@@ -29,6 +29,12 @@ class El {
     querySelector(sel) {
         return this._children?.[sel] ?? null;
     }
+    reset() {
+        this.resetCalled = true;
+        for (const child of Object.values(this._children ?? {})) {
+            child.value = "";
+        }
+    }
     dispatch(type) {
         for (const fn of this._listeners[type] ?? []) fn({ preventDefault() {} });
     }
@@ -40,6 +46,7 @@ class El {
 
 function buildDom({ omitStatus = false } = {}) {
     const form = new El("signup-form");
+    form.resetCalled = false;
     const password = new El("password");
     const confirm = new El("confirm-password");
     const pwError = new El("pw-error");
@@ -84,8 +91,8 @@ function loadScript(options) {
     return { form, password, confirm, pwError, honeypot, formStatus };
 }
 
-test("matching passwords allow the form to submit", () => {
-    const { form, password, confirm, pwError } = loadScript();
+test("matching passwords show honest demo feedback and reset the form (#24)", () => {
+    const { form, password, confirm, pwError, formStatus } = loadScript();
     password.type("Sup3rSecret");
     confirm.type("Sup3rSecret");
     let prevented = false;
@@ -93,7 +100,16 @@ test("matching passwords allow the form to submit", () => {
     form._listeners["submit"].forEach((fn) =>
         fn({ preventDefault() { prevented = true; } })
     );
-    assert.equal(prevented, false, "form was blocked even though passwords match");
+    assert.equal(prevented, true, "valid demo submit should prevent default navigation");
+    assert.equal(formStatus.hidden, false, "form-status should be visible on valid submit");
+    assert.equal(
+        formStatus.textContent,
+        "Thanks — this is a demo form; no data was sent.",
+        "form-status should display the honest demo message"
+    );
+    assert.equal(form.resetCalled, true, "form.reset() should be called on valid submit");
+    assert.equal(password.value, "", "password should be cleared after reset");
+    assert.equal(confirm.value, "", "confirm-password should be cleared after reset");
     assert.equal(pwError.hidden, true, "error should stay hidden when passwords match");
 });
 
@@ -123,13 +139,15 @@ test("fixing the confirm field clears the error as the user types", () => {
 
 test("empty fields do not trigger a premature error", () => {
     const { form, password, confirm, pwError } = loadScript();
-    // both empty: submit should not be blocked on the password rule
+    // both empty: password check must not flag an error (valid path still prevents native submit)
     let prevented = false;
     form._listeners["submit"].forEach((fn) =>
         fn({ preventDefault() { prevented = true; } })
     );
-    assert.equal(prevented, false, "empty form was blocked by the password check");
+    assert.equal(prevented, true, "demo form prevents native action=\"#\" submit");
     assert.equal(pwError.hidden, true, "no error should show while both fields are empty");
+    assert.equal(password.customValidity, "", "password field should have no custom validity when empty");
+    assert.equal(confirm.customValidity, "", "confirm field should have no custom validity when empty");
 });
 
 test("filled honeypot blocks submit with silent success even when passwords match (#22)", () => {
@@ -148,10 +166,11 @@ test("filled honeypot blocks submit with silent success even when passwords matc
         "Thanks — this is a demo form; no data was sent.",
         "form-status should display the silent-success message"
     );
+    assert.equal(form.resetCalled, false, "honeypot submission should not reset the form");
     assert.equal(pwError.hidden, true, "pw-error should remain hidden when passwords match");
 });
 
-test("empty honeypot with matching passwords allows submit without showing form-status (#22)", () => {
+test("valid non-honeypot submit is blocked with honest feedback and resets the form (#24)", () => {
     const { form, password, confirm, pwError, honeypot, formStatus } = loadScript();
     password.type("Sup3rSecret");
     confirm.type("Sup3rSecret");
@@ -160,9 +179,32 @@ test("empty honeypot with matching passwords allows submit without showing form-
     form._listeners["submit"].forEach((fn) =>
         fn({ preventDefault() { prevented = true; } })
     );
-    assert.equal(prevented, false, "human submission with empty honeypot should be allowed");
-    assert.equal(formStatus.hidden, true, "form-status should stay hidden on normal submit");
+    assert.equal(prevented, true, "valid human submission should prevent default navigation");
+    assert.equal(formStatus.hidden, false, "form-status should be visible on valid submit");
+    assert.equal(
+        formStatus.textContent,
+        "Thanks — this is a demo form; no data was sent.",
+        "form-status should display the honest demo message"
+    );
+    assert.equal(form.resetCalled, true, "form.reset() should be called on valid submit");
+    assert.equal(password.value, "", "password should be cleared after reset");
+    assert.equal(confirm.value, "", "confirm-password should be cleared after reset");
     assert.equal(pwError.hidden, true, "pw-error should stay hidden when passwords match");
+});
+
+test("successful submit does not touch #pw-error (#24)", () => {
+    const { form, password, confirm, pwError } = loadScript();
+    password.type("Sup3rSecret");
+    confirm.type("Sup3rSecret");
+    assert.equal(pwError.hidden, true, "pw-error should start hidden");
+    let prevented = false;
+    form._listeners["submit"].forEach((fn) =>
+        fn({ preventDefault() { prevented = true; } })
+    );
+    assert.equal(prevented, true, "valid submit should prevent default navigation");
+    assert.equal(pwError.hidden, true, "pw-error must remain hidden after successful submit");
+    assert.equal(password.customValidity, "", "password customValidity should stay clear");
+    assert.equal(confirm.customValidity, "", "confirm customValidity should stay clear");
 });
 
 test("filled honeypot with missing #form-status element still blocks without throwing (#22)", () => {

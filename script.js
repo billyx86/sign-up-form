@@ -47,6 +47,12 @@
             }
             return;
         }
+        event.preventDefault();
+        if (status) {
+            status.textContent = "Thanks — this is a demo form; no data was sent.";
+            status.hidden = false;
+        }
+        form.reset();
     });
 
     password.addEventListener("input", validate);
